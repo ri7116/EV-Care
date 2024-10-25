@@ -1,6 +1,6 @@
-import User from "../models/User.js";
+const User = require("../../models/User");
 
-//객체 메서드
+// 객체 메서드
 const process = {
   login: async (req, res) => {
     const user = new User(req.body);
@@ -15,4 +15,4 @@ const process = {
   },
 };
 
-export default { process };
+module.exports = { process };

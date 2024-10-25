@@ -1,7 +1,6 @@
-import { app, PORT } from "../app.js";
+const { app, PORT } = require("../app");
 
 app.listen(PORT, (err) => {
-  console.log("확인");
   if (err) {
     console.error("서버 실행 중 오류 발생:", err);
   } else {
