@@ -1,6 +1,7 @@
-import db from "../config/db.js";
+const db = require("../config/db");
+
 class UserStorage {
-  //유저의 모든 속성을 얻는 함수
+  // 유저의 모든 속성을 얻는 함수
   static async getUsersInfo(email) {
     return new Promise((resolve, reject) => {
       const query = "SELECT * FROM users WHERE email=?";
@@ -11,7 +12,7 @@ class UserStorage {
     });
   }
 
-  //유저의 정보를 저장하는 함수
+  // 유저의 정보를 저장하는 함수
   static async save(userInfo) {
     return new Promise((resolve, reject) => {
       const query =
@@ -21,11 +22,11 @@ class UserStorage {
         [userInfo.nickname, userInfo.email, userInfo.password],
         (err) => {
           if (err) reject(err);
-          resolve({ sucess: true });
+          resolve({ success: true });
         }
       );
     });
   }
 }
 
-export default UserStorage;
+module.exports = UserStorage;

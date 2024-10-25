@@ -1,6 +1,7 @@
-import db from "../config/db.js";
+const db = require("../config/db");
+
 class CarStorage {
-  //차량 정보를 저장하는 함수
+  // 차량 정보를 저장하는 함수
   static async save(carInfo) {
     return new Promise((resolve, reject) => {
       const query =
@@ -10,11 +11,11 @@ class CarStorage {
         [carInfo.user_id, carInfo.device_number, carInfo.car_type],
         (err) => {
           if (err) reject(err);
-          resolve({ sucess: true });
+          resolve({ success: true });
         }
       );
     });
   }
 }
 
-export default CarStorage;
+module.exports = CarStorage;

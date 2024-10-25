@@ -12,9 +12,9 @@ post http://localhost:5000/register
 Content-Type: application/json; charset=UTF-8
 
 {
-	"nickname" : "team6",
-	"email" : "1014@naver.com",
-	"password": "1014"
+	"nickname" : "commonJs",
+	"email" : "coco@naver.com",
+	"password": "1234"
 }
 
 ###차량등록

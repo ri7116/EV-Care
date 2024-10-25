@@ -1,6 +1,6 @@
-import Car from "../models/Car.js";
+const Car = require("../../models/Car");
 
-//객체 메서드
+// 객체 메서드
 const process = {
   register: async (req, res) => {
     const car = new Car(req.body);
@@ -9,4 +9,4 @@ const process = {
   },
 };
 
-export default { process };
+module.exports = { process };
