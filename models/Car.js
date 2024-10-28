@@ -8,7 +8,13 @@ class Car {
 
   // 차량 등록 메서드
   async register() {
-    CarStorage.save(this.body);
+    CarStorage.register(this.body);
+    return { success: true };
+  }
+
+  // battery temp 저장 메서드
+  async saveBatteryTemp() {
+    CarStorage.saveBatterytemp(this.body);
     return { success: true };
   }
 }

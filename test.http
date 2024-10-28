@@ -23,6 +23,16 @@ Content-Type: application/json; charset=UTF-8
 
 {	
 	"user_id": 1,
-	"device_number": "174거4887",
-	"car_type": "hyundae"
+	"device_number": "674마5387",
+	"car_type": "Kia"
+}
+
+###batteryTemp save
+post http://localhost:5000/cars/batteryTemp
+Content-Type: application/json; charset=UTF-8
+
+{	
+	"car_device_number": "174거4887",
+	"module_number": "3",
+	"module_temp": "40"
 }
