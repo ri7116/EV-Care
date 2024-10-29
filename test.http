@@ -36,3 +36,25 @@ Content-Type: application/json; charset=UTF-8
 	"module_number": "3",
 	"module_temp": "40"
 }
+
+###batteryTemp toss
+post http://localhost:5000/cars/batteryTemp/app
+Content-Type: application/json; charset=UTF-8
+
+{	
+	"car_device_number": "174거4887"
+}
+
+###batteryTemp save
+post http://localhost:5000/cars/batteryStatus
+Content-Type: application/json; charset=UTF-8
+
+{
+  "car_device_number": "174거4887",
+  "cell_number": 20,
+  "auxiliary_battery_voltage": 12.6,
+  "battery_power": 45.0,
+  "state_of_charge_display": 85,
+  "hv_charging_status": true,
+  "battery_current": 30
+}

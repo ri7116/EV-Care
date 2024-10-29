@@ -9,7 +9,13 @@ router.post("/register", userCtrl.process.register);
 
 router.post("/cars", carCtrl.process.register);
 
-//router.get("/cars/batteryTemp", carCtrl.process.saveTemp);
+router.post("/cars/batteryTemp/app", carCtrl.process.sendTemp);
 router.post("/cars/batteryTemp", carCtrl.process.saveTemp);
+
+//router.get("/cars/cellVoltage", carCtrl.process.saveVoltage);
+router.post("/cars/cellVoltage", carCtrl.process.saveVoltage);
+
+//router.get("/cars/battery_status", carCtrl.process.battery_status);
+router.post("/cars/batteryStatus", carCtrl.process.battery_status);
 
 module.exports = router; // 이 코드는 나중에 use에 들어간다
