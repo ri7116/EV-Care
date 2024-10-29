@@ -1,11 +1,14 @@
-import express from "express";
-import router from "./routes/index.js"; // routes 폴더에서 router
+const express = require("express");
+const morgan = require("morgan");
+const router = require("./routes/index"); // routes 폴더에서 router
 
 const app = express();
-const PORT = 4000;
+const PORT = 5000;
 
-app.use(express.json()); // post에서 body를 json 형식으로 사용할 수 있게 도와주는 코드
+app.use(morgan("dev")); //배포환경이면 combined 개발환경이면 dev
+
+app.use(express.json()); // POST에서 body를 JSON 형식으로 사용할 수 있게 도와주는 코드
 app.use(express.urlencoded({ extended: true }));
-app.use("/", router); // 라우터랑 연동
+app.use("/", router); // 라우터와 연동
 
-export { app, PORT };
+module.exports = { app, PORT };

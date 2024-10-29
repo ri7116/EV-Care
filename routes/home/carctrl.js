@@ -1,0 +1,36 @@
+const Car = require("../../models/Car");
+
+// 객체 메서드
+const process = {
+  register: async (req, res) => {
+    const car = new Car(req.body);
+    const response = await car.register();
+    return res.json(response);
+  },
+
+  saveTemp: async (req, res) => {
+    const car = new Car(req.body);
+    const response = await car.saveBatteryTemp();
+    return res.json(response);
+  },
+
+  sendTemp: async (req, res) => {
+    const car = new Car(req.body);
+    const response = await car.sendBatteryTemp();
+    return res.json(response);
+  },
+
+  saveVoltage: async (req, res) => {
+    const car = new Car(req.body);
+    const response = await car.saveCellVoltage();
+    return res.json(response);
+  },
+
+  battery_status: async (req, res) => {
+    const car = new Car(req.body);
+    const response = await car.saveBatteryStatus();
+    return res.json(response);
+  },
+};
+
+module.exports = { process };

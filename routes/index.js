@@ -1,15 +1,21 @@
-import express from "express";
-import ctrl from "./homectrl.js";
+const express = require("express");
+const userCtrl = require("./home/homectrl");
+const carCtrl = require("./home/carctrl");
 
-const app = express();
 const router = express.Router();
 
-router.post("/login", ctrl.process.login);
+router.post("/login", userCtrl.process.login);
+router.post("/register", userCtrl.process.register);
 
-router.post("/register", ctrl.process.register);
+router.post("/cars", carCtrl.process.register);
 
-router.get("/tmp", (req, res) => {
-  res.json({ 연결: "성공" });
-});
+router.post("/cars/batteryTemp/app", carCtrl.process.sendTemp);
+router.post("/cars/batteryTemp", carCtrl.process.saveTemp);
 
-export default router; //이 코드가 나중에 use에 들어간다
+//router.get("/cars/cellVoltage", carCtrl.process.saveVoltage);
+router.post("/cars/cellVoltage", carCtrl.process.saveVoltage);
+
+//router.get("/cars/battery_status", carCtrl.process.battery_status);
+router.post("/cars/batteryStatus", carCtrl.process.battery_status);
+
+module.exports = router; // 이 코드는 나중에 use에 들어간다

@@ -1,18 +1,60 @@
 ###로그인 
-post http://localhost:4000/login
+post http://localhost:5000/login
 Content-Type: application/json; charset=UTF-8
 
 {
-	"email" : "ri7116@naver.com",
+	"email" : "ri7116",
 	"password": "1234"
 }
 
 ###회원가입
-post http://localhost:4000/register
+post http://localhost:5000/register
 Content-Type: application/json; charset=UTF-8
 
 {
-	"nickname" : "foo",
-	"email" : "gogo@naver.com",
+	"nickname" : "commonJs",
+	"email" : "coco@naver.com",
 	"password": "1234"
+}
+
+###차량등록
+post http://localhost:5000/cars/register
+Content-Type: application/json; charset=UTF-8
+
+{	
+	"user_id": 1,
+	"device_number": "674마5387",
+	"car_type": "Kia"
+}
+
+###batteryTemp save
+post http://localhost:5000/cars/batteryTemp
+Content-Type: application/json; charset=UTF-8
+
+{	
+	"car_device_number": "174거4887",
+	"module_number": "3",
+	"module_temp": "40"
+}
+
+###batteryTemp toss
+post http://localhost:5000/cars/batteryTemp/app
+Content-Type: application/json; charset=UTF-8
+
+{	
+	"car_device_number": "174거4887"
+}
+
+###batteryTemp save
+post http://localhost:5000/cars/batteryStatus
+Content-Type: application/json; charset=UTF-8
+
+{
+  "car_device_number": "174거4887",
+  "cell_number": 20,
+  "auxiliary_battery_voltage": 12.6,
+  "battery_power": 45.0,
+  "state_of_charge_display": 85,
+  "hv_charging_status": true,
+  "battery_current": 30
 }
