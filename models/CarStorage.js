@@ -20,8 +20,8 @@ class CarStorage {
   // battery temp를 저장하는 함수
   static async saveBatteryTemp(data) {
     return new Promise((resolve, reject) => {
-      const query =
-        "INSERT INTO battery_temp(car_device_number, module_number, module_temp) VALUES(?,?,?);";
+      const tableName = `battery_temp_0${data.module_number}`;
+      const query = `INSERT INTO ${tableName}(car_device_number, module_number, module_temp) VALUES(?,?,?);`;
       db.query(
         query,
         [data.car_device_number, data.module_number, data.module_temp],
@@ -36,23 +36,25 @@ class CarStorage {
   // battery temp를 전송하는 함수
   static async sendBatteryTemp(data) {
     return new Promise((resolve, reject) => {
-      //console.log(carDeviceNumber);
+      // module_number에 따라 테이블 이름 결정
+      const tableName = `battery_temp_0${data.module_number}`;
+
       const query = `
         SELECT 
           car_device_number, 
           module_number, 
           module_temp, 
           created_at
-        FROM battery_temp
+        FROM ${tableName}
         WHERE car_device_number = ?
         ORDER BY created_at DESC
         LIMIT 1;
       `;
-      db.query(query, data.car_device_number, (err, results) => {
+      db.query(query, [data.car_device_number], (err, results) => {
         if (err) {
           return reject(err);
         }
-        resolve(results[0]); // 최신의 한 레코드만 반환
+        resolve(results[0]);
       });
     });
   }

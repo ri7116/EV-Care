@@ -1,5 +1,5 @@
 ###로그인 
-post http://3.39.234.31:5000/login
+post http://3.39.234.31:4000/login
 Content-Type: application/json; charset=UTF-8
 
 {
@@ -34,8 +34,8 @@ Content-Type: application/json; charset=UTF-8
 	"password": "1234"
 }
 
-###차량등록
-post http://localhost:5000/cars/register
+###차량등록3.39.234.31
+post http://localhost:4000/cars
 Content-Type: application/json; charset=UTF-8
 
 {	
@@ -44,22 +44,23 @@ Content-Type: application/json; charset=UTF-8
 	"car_type": "Kia"
 }
 
-###batteryTemp save
-post http://localhost:5000/cars/batteryTemp
+###batteryTemp save3.39.234.31
+post http://localhost:4000/cars/batteryTemp
 Content-Type: application/json; charset=UTF-8
 
 {	
-	"car_device_number": "174거4887",
+	"car_device_number": "674마5387",
 	"module_number": "3",
-	"module_temp": "40"
+	"module_temp": "106.4"
 }
 
 ###batteryTemp toss
-post http://localhost:5000/cars/batteryTemp/app
+post http://localhost:4000/cars/batteryTemp/app
 Content-Type: application/json; charset=UTF-8
 
 {	
-	"car_device_number": "174거4887"
+	"car_device_number": "674마5387",
+	"module_number": "4"
 }
 
 ###batteryTemp save

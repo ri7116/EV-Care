@@ -4,7 +4,7 @@ const cors = require("cors");
 const router = require("./routes/index"); // routes 폴더에서 router
 
 const app = express();
-const PORT = 5000;
+const PORT = 4000;
 
 app.use(morgan("dev")); //배포환경이면 combined 개발환경이면 dev
 app.use(cors());
