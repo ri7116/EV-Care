@@ -24,6 +24,11 @@ class Car {
     return data;
   }
 
+  // battery temp page send
+  async sendBatteryTempPage() {
+    const data = await CarStorage.sendBatteryTempPage(this.body);
+    return data;
+  }
   // cell voltage 저장 메서드
   async saveCellVoltage() {
     CarStorage.saveCellvoltage(this.body);

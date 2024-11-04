@@ -10,6 +10,7 @@ router.post("/register", userCtrl.process.register);
 router.post("/cars", carCtrl.process.register);
 
 router.post("/cars/batteryTemp/app", carCtrl.process.sendTemp);
+router.post("/cars/batteryTemp/list/app", carCtrl.process.sendTempPage);
 router.post("/cars/batteryTemp", carCtrl.process.saveTemp);
 
 //router.get("/cars/cellVoltage", carCtrl.process.saveVoltage);

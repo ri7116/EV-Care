@@ -59,6 +59,39 @@ class CarStorage {
     });
   }
 
+  // battery temp를 페이지 단위로 전송하는 함수
+  static async sendBatteryTempPage(data) {
+    return new Promise((resolve, reject) => {
+      // module_number에 따라 테이블 이름 결정
+      const tableName = `battery_temp_0${data.module_number}`;
+
+      // 페이지당 10개의 데이터를 가져오기 위한 쿼리
+      const limit = 10;
+      const offset = (data.page - 1) * limit;
+      const query = `
+        SELECT 
+          car_device_number, 
+          module_number, 
+          module_temp, 
+          created_at
+        FROM ${tableName}
+        WHERE car_device_number = ?
+        ORDER BY created_at DESC
+        LIMIT ? OFFSET ?;
+      `;
+      db.query(
+        query,
+        [data.car_device_number, limit, offset],
+        (err, results) => {
+          if (err) {
+            return reject(err);
+          }
+          resolve(results);
+        }
+      );
+    });
+  }
+
   // cell voltage를 저장하는 함수
   static async saveCellvoltage(data) {
     return new Promise((resolve, reject) => {

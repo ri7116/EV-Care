@@ -20,6 +20,12 @@ const process = {
     return res.json(response);
   },
 
+  sendTempPage: async (req, res) => {
+    const car = new Car(req.body);
+    const response = await car.sendBatteryTempPage();
+    return res.json(response);
+  },
+
   saveVoltage: async (req, res) => {
     const car = new Car(req.body);
     const response = await car.saveCellVoltage();
