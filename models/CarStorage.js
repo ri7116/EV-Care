@@ -95,66 +95,188 @@ class CarStorage {
   // cell voltage를 저장하는 함수
   static async saveCellVoltage(data) {
     return new Promise((resolve, reject) => {
+      // ten_num에 따라 테이블명 설정
+      const tableIndex = data.ten_num; // "0" ~ "9" 범위의 문자열로 예상
+      const tableName = `cell_voltage_${tableIndex}`;
+
+      // 테이블별로 삽입할 컬럼 설정 (00부터 97까지, 10씩 증가)
+      const columns = {
+        0: [
+          "cell_00",
+          "cell_01",
+          "cell_02",
+          "cell_03",
+          "cell_04",
+          "cell_05",
+          "cell_06",
+          "cell_07",
+          "cell_08",
+          "cell_09",
+        ],
+        1: [
+          "cell_10",
+          "cell_11",
+          "cell_12",
+          "cell_13",
+          "cell_14",
+          "cell_15",
+          "cell_16",
+          "cell_17",
+          "cell_18",
+          "cell_19",
+        ],
+        2: [
+          "cell_20",
+          "cell_21",
+          "cell_22",
+          "cell_23",
+          "cell_24",
+          "cell_25",
+          "cell_26",
+          "cell_27",
+          "cell_28",
+          "cell_29",
+        ],
+        3: [
+          "cell_30",
+          "cell_31",
+          "cell_32",
+          "cell_33",
+          "cell_34",
+          "cell_35",
+          "cell_36",
+          "cell_37",
+          "cell_38",
+          "cell_39",
+        ],
+        4: [
+          "cell_40",
+          "cell_41",
+          "cell_42",
+          "cell_43",
+          "cell_44",
+          "cell_45",
+          "cell_46",
+          "cell_47",
+          "cell_48",
+          "cell_49",
+        ],
+        5: [
+          "cell_50",
+          "cell_51",
+          "cell_52",
+          "cell_53",
+          "cell_54",
+          "cell_55",
+          "cell_56",
+          "cell_57",
+          "cell_58",
+          "cell_59",
+        ],
+        6: [
+          "cell_60",
+          "cell_61",
+          "cell_62",
+          "cell_63",
+          "cell_64",
+          "cell_65",
+          "cell_66",
+          "cell_67",
+          "cell_68",
+          "cell_69",
+        ],
+        7: [
+          "cell_70",
+          "cell_71",
+          "cell_72",
+          "cell_73",
+          "cell_74",
+          "cell_75",
+          "cell_76",
+          "cell_77",
+          "cell_78",
+          "cell_79",
+        ],
+        8: [
+          "cell_80",
+          "cell_81",
+          "cell_82",
+          "cell_83",
+          "cell_84",
+          "cell_85",
+          "cell_86",
+          "cell_87",
+          "cell_88",
+          "cell_89",
+        ],
+        9: [
+          "cell_90",
+          "cell_91",
+          "cell_92",
+          "cell_93",
+          "cell_94",
+          "cell_95",
+          "cell_96",
+          "cell_97",
+        ],
+      };
+
+      const selectedColumns = columns[tableIndex];
+      const placeholders = selectedColumns.map(() => "?").join(", ");
+
+      // car_device_number와 해당 컬럼들에 맞는 쿼리 작성
       const query = `
-            INSERT INTO cell_voltage (
-                car_device_number, cell_01, cell_02, cell_03, cell_04, cell_05,
-                cell_06, cell_07, cell_08, cell_09, cell_10, cell_11, cell_12,
-                cell_13, cell_14, cell_15, cell_16, cell_17, cell_18, cell_19,
-                cell_20, cell_21
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            INSERT INTO ${tableName} (
+                car_device_number, ${selectedColumns.join(", ")}
+            ) VALUES (?, ${placeholders});
         `;
 
-      db.query(
-        query,
-        [
-          data.car_device_number,
-          data.cell_01,
-          data.cell_02,
-          data.cell_03,
-          data.cell_04,
-          data.cell_05,
-          data.cell_06,
-          data.cell_07,
-          data.cell_08,
-          data.cell_09,
-          data.cell_10,
-          data.cell_11,
-          data.cell_12,
-          data.cell_13,
-          data.cell_14,
-          data.cell_15,
-          data.cell_16,
-          data.cell_17,
-          data.cell_18,
-          data.cell_19,
-          data.cell_20,
-          data.cell_21,
-        ],
-        (err) => {
-          if (err) {
-            return reject(err);
-          }
-          resolve({ success: true });
+      // car_device_number와 셀 값 배열 생성
+      const values = [
+        data.car_device_number,
+        ...selectedColumns.map((col) => data[col]),
+      ];
+
+      db.query(query, values, (err) => {
+        if (err) {
+          console.error("Query Error:", err);
+          return reject(err);
         }
-      );
+        resolve({ success: true });
+      });
     });
   }
 
-  // cell voltage를 보내는 함수
+  //전압을 보내는 함수
   static async sendCellVoltage(data) {
     return new Promise((resolve, reject) => {
-      const query = `
-            SELECT 
-                car_device_number, cell_01, cell_02, cell_03, cell_04, cell_05,
-                cell_06, cell_07, cell_08, cell_09, cell_10, cell_11, cell_12,
-                cell_13, cell_14, cell_15, cell_16, cell_17, cell_18, cell_19,
-                cell_20, cell_21, created_at
-            FROM cell_voltage
-            WHERE car_device_number = ?
-            ORDER BY created_at DESC
-            LIMIT 1;
-        `;
+      // 테이블 번호를 결정합니다 (ten_num이 0이면 cell_voltage_0, 9면 cell_voltage_9와 같은 방식)
+      const tableNumber = data.ten_num;
+      const tableName = `cell_voltage_${tableNumber}`;
 
+      // 셀 컬럼 범위를 설정합니다 (예: 0이면 cell_00~cell_09, 9면 cell_90~cell_97)
+      // 마지막 테이블의 경우 endCell을 97로 설정하여 cell_90부터 cell_97까지만 가져오도록 수정
+      const startCell = tableNumber * 10;
+      const endCell = tableNumber === 9 ? 97 : startCell + 9;
+      let cellColumns = Array.from(
+        { length: endCell - startCell + 1 },
+        (_, i) => `cell_${String(startCell + i).padStart(2, "0")}`
+      ).join(", ");
+
+      console.log(cellColumns);
+      if (data.ten_num == 9) cellColumns = cellColumns.substring(0, 70);
+      console.log(cellColumns);
+      // SQL 쿼리 작성
+      const query = `
+        SELECT 
+            car_device_number, ${cellColumns}, created_at
+        FROM ${tableName}
+        WHERE car_device_number = ?
+        ORDER BY created_at DESC
+        LIMIT 1;
+      `;
+
+      // 쿼리 실행
       db.query(query, [data.car_device_number], (err, results) => {
         if (err) {
           return reject(err);

@@ -1,46 +1,38 @@
 ###전압 save 3.39.234.31
-post http://localhost:4000/cars/cellVoltage
+POST http://localhost:4000/cars/cellVoltage
 Content-Type: application/json; charset=UTF-8
 
 {	
 	"car_device_number": "674마5387",
-	"cell_01": "1",
-	"cell_02": "1",
-	"cell_03": "1",
-	"cell_04": "1",
-	"cell_05": "1",
-	"cell_06": "1",
-	"cell_07": "1",
-	"cell_08": "1",
-	"cell_09": "1",
-	"cell_10": "1",
-	"cell_11": "1",
-	"cell_12": "1",
-	"cell_13": "1",
-	"cell_14": "1",
-	"cell_15": "1",
-	"cell_16": "1",
-	"cell_17": "1",
-	"cell_18": "1",
-	"cell_19": "1",
-	"cell_20": "1",
-	"cell_21": "1"
+    "ten_num": "6",
+    "cell_60": "4",
+	"cell_61": "4",
+	"cell_62": "4",
+	"cell_63": "4",
+	"cell_64": "4",
+	"cell_65": "4",
+	"cell_66": "4",
+	"cell_67": "4",
+	"cell_68": "4",
+	"cell_69": "4"
 }
+
 
 ###전압 toss
 post http://localhost:4000/cars/cellVoltage/app
 Content-Type: application/json; charset=UTF-8
 
 {	
-	"car_device_number": "674마5387"
+	"car_device_number": "674마5387",
+    "ten_num": "0"
 }
 
 ###전압 list toss
-POST http://localhost:4000/cars/cellVoltage/list/app
+POST http://3.39.234.31:4000/cars/cellVoltage/list/app
 Content-Type: application/json; charset=UTF-8
 
 {
   "car_device_number": "674마5387",
-  "cell_number": "1",
+  "cell_number": "3",
   "page": 1
 }
