@@ -45,13 +45,13 @@ Content-Type: application/json; charset=UTF-8
 }
 
 ###batteryTemp save 3.39.234.31
-post http://localhost:4000/cars/batteryTemp
+post http://3.39.234.31:4000/cars/batteryTemp
 Content-Type: application/json; charset=UTF-8
 
 {	
 	"car_device_number": "674마5387",
 	"module_number": "1",
-	"module_temp": "18"
+	"module_temp": "55"
 }
 
 ###batteryTemp toss
@@ -60,7 +60,7 @@ Content-Type: application/json; charset=UTF-8
 
 {	
 	"car_device_number": "674마5387",
-	"module_number": "4"
+	"module_number": "1"
 }
 
 ###batteryTemp list toss
@@ -70,19 +70,5 @@ Content-Type: application/json; charset=UTF-8
 {
   "car_device_number": "674마5387",
   "module_number": "1",
-  "page": 2
-}
-
-###batteryTemp save
-post http://localhost:5000/cars/batteryStatus
-Content-Type: application/json; charset=UTF-8
-
-{
-  "car_device_number": "174거4887",
-  "cell_number": 20,
-  "auxiliary_battery_voltage": 12.6,
-  "battery_power": 45.0,
-  "state_of_charge_display": 85,
-  "hv_charging_status": true,
-  "battery_current": 30
+  "page": 1
 }

@@ -32,6 +32,17 @@ const process = {
     return res.json(response);
   },
 
+  sendVoltage: async (req, res) => {
+    const car = new Car(req.body);
+    const response = await car.sendCellVoltage();
+    return res.json(response);
+  },
+  sendVoltagePage: async (req, res) => {
+    const car = new Car(req.body);
+    const response = await car.sendCellVoltagePage();
+    return res.json(response);
+  },
+
   battery_status: async (req, res) => {
     const car = new Car(req.body);
     const response = await car.saveBatteryStatus();

@@ -12,29 +12,41 @@ class Car {
     return { success: true };
   }
 
-  // battery temp 저장 메서드
+  // 1. battery temp 저장 메서드
   async saveBatteryTemp() {
     CarStorage.saveBatteryTemp(this.body);
     return { success: true };
   }
 
-  // battery temp 전송 메서드
+  // 1. battery temp 전송 메서드
   async sendBatteryTemp() {
     const data = await CarStorage.sendBatteryTemp(this.body);
     return data;
   }
 
-  // battery temp page send
+  // 1. battery temp page send
   async sendBatteryTempPage() {
     const data = await CarStorage.sendBatteryTempPage(this.body);
     return data;
   }
-  // cell voltage 저장 메서드
+
+  // 2. 전압 저장 메서드
   async saveCellVoltage() {
-    CarStorage.saveCellvoltage(this.body);
+    CarStorage.saveCellVoltage(this.body);
     return { success: true };
   }
 
+  // 2. 전압 전송 메서드
+  async sendCellVoltage() {
+    const data = await CarStorage.sendCellVoltage(this.body);
+    return data;
+  }
+
+  // 2. voltage page send
+  async sendCellVoltagePage() {
+    const data = await CarStorage.sendCellVoltagePage(this.body);
+    return data;
+  }
   async saveBatteryStatus() {
     CarStorage.saveBatteryStatus(this.body);
     return { success: true };
