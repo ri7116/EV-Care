@@ -64,7 +64,7 @@ Content-Type: application/json; charset=UTF-8
 }
 
 ###batteryTemp list toss
-POST http://localhost:4000/cars/batteryTemp/list/app
+POST http://3.39.234.31:4000/cars/batteryTemp/list/app
 Content-Type: application/json; charset=UTF-8
 
 {

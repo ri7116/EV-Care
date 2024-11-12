@@ -15,9 +15,9 @@ router.post("/cars/batteryTemp/list/app", carCtrl.process.sendTempPage);
 
 router.post("/cars/cellVoltage", carCtrl.process.saveVoltage);
 router.post("/cars/cellVoltage/app", carCtrl.process.sendVoltage);
-router.post("/cars/cellVoltage/list/app", carCtrl.process.sendVoltagePage);
+router.post("/cars/cellVoltage/list/app", carCtrl.process.sendVoltagePage); // 구현해야됨
 
-//router.get("/cars/battery_status", carCtrl.process.battery_status);
-router.post("/cars/batteryStatus", carCtrl.process.battery_status);
+router.post("/cars/batteryStatus", carCtrl.process.savebattery_status);
+router.post("/cars/batteryStatus/app", carCtrl.process.sendbattery_status);
 
 module.exports = router; // 이 코드는 나중에 use에 들어간다

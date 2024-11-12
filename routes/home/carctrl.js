@@ -43,9 +43,15 @@ const process = {
     return res.json(response);
   },
 
-  battery_status: async (req, res) => {
+  savebattery_status: async (req, res) => {
     const car = new Car(req.body);
     const response = await car.saveBatteryStatus();
+    return res.json(response);
+  },
+
+  sendbattery_status: async (req, res) => {
+    const car = new Car(req.body);
+    const response = await car.sendBatteryStatus();
     return res.json(response);
   },
 };

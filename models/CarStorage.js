@@ -289,36 +289,44 @@ class CarStorage {
     });
   }
 
+  //cell 전압 page
   static async sendCellVoltagePage(data) {
     return new Promise((resolve, reject) => {
+      // cell_number에 따라 테이블 이름 결정
+      const tableIndex = Math.floor(data.cell_number / 10); // 예: cell_number 3 -> tableIndex 0
+      const tableName = `cell_voltage_${tableIndex}`;
+
       // cell_number에 따라 컬럼명 결정
-      const cellColumn = `cell_${String(data.cell_number).padStart(2, "0")}`;
+      const cellColumn = `cell_${String(data.cell_number).padStart(2, "0")}`; // 예: cell_03
 
-      const limit = 10;
-      const offset = (data.page - 1) * limit;
+      const limit = 10; // 한 번에 가져올 데이터 수
+      const offset = (data.page - 1) * limit; // 페이지 계산
 
+      // 동적으로 생성된 쿼리
       const query = `
-            SELECT 
-                car_device_number, 
-                ${cellColumn} AS cell_value, 
-                created_at
-            FROM cell_voltage
-            WHERE car_device_number = ?
-            ORDER BY created_at DESC
-            LIMIT ? OFFSET ?;
-        `;
+        SELECT  
+          ${cellColumn} AS cell_value, 
+          created_at
+        FROM ${tableName}
+        WHERE car_device_number = ?
+        ORDER BY created_at DESC
+        LIMIT ? OFFSET ?;
+      `;
 
+      // 쿼리 실행
       db.query(
         query,
         [data.car_device_number, limit, offset],
         (err, results) => {
           if (err) {
-            return reject(err);
+            return reject(err); // 쿼리 오류 처리
           }
+
           if (results.length === 0) {
-            return resolve({ message: "No data found" });
+            return resolve({ message: "No data found" }); // 데이터가 없을 경우
           }
-          resolve(results);
+
+          resolve(results); // 결과 반환
         }
       );
     });
@@ -327,35 +335,68 @@ class CarStorage {
   // battery status를 저장하는 함수
   static async saveBatteryStatus(data) {
     return new Promise((resolve, reject) => {
-      const query = `
-        INSERT INTO battery_status(
-          car_device_number, 
-          cell_number, 
-          auxiliary_battery_voltage, 
-          battery_power, 
-          state_of_charge_display, 
-          hv_charging_status, 
-          battery_current, 
-          created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
-      `;
+      const query =
+        "INSERT INTO battery_status(device_number, charging_percent, battery_power,charging) VALUES(?,?,?,?);";
       db.query(
         query,
         [
-          data.car_device_number,
-          data.cell_number,
-          data.auxiliary_battery_voltage,
+          data.device_number,
+          data.charging_percent,
           data.battery_power,
-          data.state_of_charge_display,
-          data.hv_charging_status,
-          data.battery_current,
-          data.created_at || new Date(), // created_at을 제공하지 않으면 현재 시간 사용
+          data.charging,
         ],
         (err) => {
           if (err) reject(err);
           resolve({ success: true });
         }
       );
+    });
+  }
+
+  static async sendBatteryStatus(data) {
+    const BATTERY_CAPACITY = 64; // 배터리 총 용량 (kWh)
+
+    return new Promise((resolve, reject) => {
+      const query =
+        "SELECT charging_percent, battery_power FROM battery_status WHERE device_number = ? ORDER BY created_at DESC LIMIT 1;";
+
+      db.query(query, data.device_number, (err, results) => {
+        if (err) return reject(err); // 쿼리 실행 중 오류 처리
+
+        if (results.length > 0) {
+          // 쿼리 결과에서 변수에 저장
+          const charging_percent = results[0].charging_percent; // 충전 퍼센트
+          const battery_power = results[0].battery_power; // 배터리 파워
+          console.log(results);
+
+          // SOC 계산 (충전 퍼센트를 소수로 변환)
+          const soc = charging_percent / 100;
+
+          // 남은 충전 용량 계산 (kWh)
+          const remaining_capacity = BATTERY_CAPACITY * (1 - soc);
+
+          // 충전 속도 절대값 계산 (kW)
+          const charging_speed = Math.abs(battery_power);
+
+          // 남은 충전 시간 계산 (시간)
+          const remaining_time =
+            charging_speed > 0 ? remaining_capacity / charging_speed : Infinity; // 충전 속도가 0이면 무한대 반환
+
+          // 남은 충전 시간을 시간과 분으로 변환
+          const totalMinutes = Math.floor(remaining_time * 60); // 전체 분
+          const Hour = Math.floor(totalMinutes / 60); // 시간
+          const Minit = totalMinutes % 60; // 분
+
+          // 결과 반환 (요청한 형식으로)
+          resolve({
+            Hour, // 남은 시간
+            Minit, // 남은 분
+          });
+        } else {
+          // 데이터가 없을 경우 처리
+          resolve({ message: "No battery status found for this device." });
+        }
+      });
     });
   }
 }

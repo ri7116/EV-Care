@@ -47,9 +47,17 @@ class Car {
     const data = await CarStorage.sendCellVoltagePage(this.body);
     return data;
   }
+
+  // 3. 배터리 상태 정보 저장
   async saveBatteryStatus() {
-    CarStorage.saveBatteryStatus(this.body);
+    const data = await CarStorage.saveBatteryStatus(this.body);
     return { success: true };
+  }
+
+  // 3. 배터리 상태 정보 전송
+  async sendBatteryStatus() {
+    const data = await CarStorage.sendBatteryStatus(this.body);
+    return data;
   }
 }
 
