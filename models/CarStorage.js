@@ -1,3 +1,4 @@
+const twilio = require("twilio");
 const db = require("../config/db");
 
 class CarStorage {
@@ -22,6 +23,22 @@ class CarStorage {
     return new Promise((resolve, reject) => {
       const tableName = `battery_temp_0${data.module_number}`;
       const query = `INSERT INTO ${tableName}(car_device_number, module_number, module_temp) VALUES(?,?,?);`;
+
+      //문자보내기
+      if (data.module_temp >= 50) {
+        const accountSid = "***REMOVED***"; // Twilio 계정 SID
+        const authToken = "***REMOVED***"; // Twilio 인증 토큰
+        const twilioPhoneNumber = "+16506814150"; // Twilio 발신 번호
+        const client = twilio(accountSid, authToken);
+        const phoneNumber = "***REMOVED***"; // 메세지 보낼 번호
+
+        const result = client.messages.create({
+          // await이 필요할까 굳이?
+          to: phoneNumber, // 입력받은 전화번호 그대로 사용
+          from: twilioPhoneNumber, // Twilio 발신 번호
+          body: "차량에 화재가 발생 했습니다. 출동 부탁드립니다.", // 메시지 내용
+        });
+      }
       db.query(
         query,
         [data.car_device_number, data.module_number, data.module_temp],
