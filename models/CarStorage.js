@@ -6,10 +6,10 @@ class CarStorage {
   static async register(carInfo) {
     return new Promise((resolve, reject) => {
       const query =
-        "INSERT INTO cars(user_id, device_number, car_type) VALUES(?,?,?);";
+        "INSERT INTO car(email, device_number, car_type) VALUES(?,?,?);";
       db.query(
         query,
-        [carInfo.user_id, carInfo.device_number, carInfo.car_type],
+        [carInfo.email, carInfo.device_number, carInfo.car_type],
         (err) => {
           if (err) reject(err);
           resolve({ success: true });
@@ -22,7 +22,7 @@ class CarStorage {
   static async saveBatteryTemp(data) {
     return new Promise((resolve, reject) => {
       const tableName = `battery_temp_0${data.module_number}`;
-      const query = `INSERT INTO ${tableName}(car_device_number, module_number, module_temp) VALUES(?,?,?);`;
+      const query = `INSERT INTO ${tableName}(device_number, module_number, module_temp) VALUES(?,?,?);`;
 
       //문자보내기
       if (data.module_temp >= 50) {
@@ -36,12 +36,12 @@ class CarStorage {
           // await이 필요할까 굳이?
           to: phoneNumber, // 입력받은 전화번호 그대로 사용
           from: twilioPhoneNumber, // Twilio 발신 번호
-          body: "차량에 화재가 발생 했습니다. 출동 부탁드립니다.", // 메시지 내용
+          body: "차량 화재 발생! 출동 부탁드립니다.", // 메시지 내용
         });
       }
       db.query(
         query,
-        [data.car_device_number, data.module_number, data.module_temp],
+        [data.device_number, data.module_number, data.module_temp],
         (err) => {
           if (err) reject(err);
           resolve({ success: true });
@@ -58,16 +58,16 @@ class CarStorage {
 
       const query = `
         SELECT 
-          car_device_number, 
+          device_number, 
           module_number, 
           module_temp, 
           created_at
         FROM ${tableName}
-        WHERE car_device_number = ?
+        WHERE device_number = ?
         ORDER BY created_at DESC
         LIMIT 1;
       `;
-      db.query(query, [data.car_device_number], (err, results) => {
+      db.query(query, [data.device_number], (err, results) => {
         if (err) {
           return reject(err);
         }
@@ -87,25 +87,21 @@ class CarStorage {
       const offset = (data.page - 1) * limit;
       const query = `
         SELECT 
-          car_device_number, 
+          device_number, 
           module_number, 
           module_temp, 
           created_at
         FROM ${tableName}
-        WHERE car_device_number = ?
+        WHERE device_number = ?
         ORDER BY created_at DESC
         LIMIT ? OFFSET ?;
       `;
-      db.query(
-        query,
-        [data.car_device_number, limit, offset],
-        (err, results) => {
-          if (err) {
-            return reject(err);
-          }
-          resolve(results);
+      db.query(query, [data.device_number, limit, offset], (err, results) => {
+        if (err) {
+          return reject(err);
         }
-      );
+        resolve(results);
+      });
     });
   }
 
@@ -241,16 +237,16 @@ class CarStorage {
       const selectedColumns = columns[tableIndex];
       const placeholders = selectedColumns.map(() => "?").join(", ");
 
-      // car_device_number와 해당 컬럼들에 맞는 쿼리 작성
+      // device_number와 해당 컬럼들에 맞는 쿼리 작성
       const query = `
             INSERT INTO ${tableName} (
-                car_device_number, ${selectedColumns.join(", ")}
+                device_number, ${selectedColumns.join(", ")}
             ) VALUES (?, ${placeholders});
         `;
 
-      // car_device_number와 셀 값 배열 생성
+      // device_number와 셀 값 배열 생성
       const values = [
-        data.car_device_number,
+        data.device_number,
         ...selectedColumns.map((col) => data[col]),
       ];
 
@@ -286,15 +282,15 @@ class CarStorage {
       // SQL 쿼리 작성
       const query = `
         SELECT 
-            car_device_number, ${cellColumns}, created_at
+            device_number, ${cellColumns}, created_at
         FROM ${tableName}
-        WHERE car_device_number = ?
+        WHERE device_number = ?
         ORDER BY created_at DESC
         LIMIT 1;
       `;
 
       // 쿼리 실행
-      db.query(query, [data.car_device_number], (err, results) => {
+      db.query(query, [data.device_number], (err, results) => {
         if (err) {
           return reject(err);
         }
@@ -325,27 +321,23 @@ class CarStorage {
           ${cellColumn} AS cell_value, 
           created_at
         FROM ${tableName}
-        WHERE car_device_number = ?
+        WHERE device_number = ?
         ORDER BY created_at DESC
         LIMIT ? OFFSET ?;
       `;
 
       // 쿼리 실행
-      db.query(
-        query,
-        [data.car_device_number, limit, offset],
-        (err, results) => {
-          if (err) {
-            return reject(err); // 쿼리 오류 처리
-          }
-
-          if (results.length === 0) {
-            return resolve({ message: "No data found" }); // 데이터가 없을 경우
-          }
-
-          resolve(results); // 결과 반환
+      db.query(query, [data.device_number, limit, offset], (err, results) => {
+        if (err) {
+          return reject(err); // 쿼리 오류 처리
         }
-      );
+
+        if (results.length === 0) {
+          return resolve({ message: "No data found" }); // 데이터가 없을 경우
+        }
+
+        resolve(results); // 결과 반환
+      });
     });
   }
 
