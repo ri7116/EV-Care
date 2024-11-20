@@ -1,8 +1,9 @@
-###batteryTemp save 3.39.234.31
+###batteryTemp toss
 post http://localhost:4000/cars/batteryTemp
 Content-Type: application/json; charset=UTF-8
+
 {	
-	"device_number": "888777",
+	"device_number": "12341234",
 	"module_number": "1",
 	"module_temp": "10"
 }
@@ -12,7 +13,7 @@ post http://localhost:4000/cars/batteryTemp/app
 Content-Type: application/json; charset=UTF-8
 
 {	
-	"device_number": "888777",
+	"device_number": "12341234",
 	"module_number": "1"
 }
 
@@ -21,7 +22,7 @@ POST http://localhost:4000/cars/batteryTemp/list/app
 Content-Type: application/json; charset=UTF-8
 
 {
-  "device_number": "888777",
+  "device_number": "12341234",
   "module_number": "1",
-  "page": 4
+  "page": 1
 }

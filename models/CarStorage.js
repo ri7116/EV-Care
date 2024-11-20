@@ -341,11 +341,11 @@ class CarStorage {
     });
   }
 
-  // battery status를 저장하는 함수
+  // battery status를 저장하는 함수 위도 경도 추가
   static async saveBatteryStatus(data) {
     return new Promise((resolve, reject) => {
       const query =
-        "INSERT INTO battery_status(device_number, charging_percent, battery_power,charging) VALUES(?,?,?,?);";
+        "INSERT INTO battery_status(device_number, charging_percent, battery_power,charging,latitude,longitude) VALUES(?,?,?,?,?,?);";
       db.query(
         query,
         [
@@ -353,6 +353,8 @@ class CarStorage {
           data.charging_percent,
           data.battery_power,
           data.charging,
+          data.latitude,
+          data.longitude,
         ],
         (err) => {
           if (err) reject(err);
@@ -361,6 +363,26 @@ class CarStorage {
       );
     });
   }
+  // // battery status를 저장하는 함수
+  // static async saveBatteryStatus(data) {
+  //   return new Promise((resolve, reject) => {
+  //     const query =
+  //       "INSERT INTO battery_status(device_number, charging_percent, battery_power,charging) VALUES(?,?,?,?);";
+  //     db.query(
+  //       query,
+  //       [
+  //         data.device_number,
+  //         data.charging_percent,
+  //         data.battery_power,
+  //         data.charging,
+  //       ],
+  //       (err) => {
+  //         if (err) reject(err);
+  //         resolve({ success: true });
+  //       }
+  //     );
+  //   });
+  // }
 
   static async sendBatteryStatus(data) {
     const BATTERY_CAPACITY = 64; // 배터리 총 용량 (kWh)

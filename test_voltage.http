@@ -3,18 +3,18 @@ POST http://localhost:4000/cars/cellVoltage
 Content-Type: application/json; charset=UTF-8
 
 {	
-	"device_number": "888777",
+	"device_number": "12341234",
     "ten_num": "6",
-    "cell_60": "50",
-	"cell_61": "50",
-	"cell_62": "50",
-	"cell_63": "50",
-	"cell_64": "50",
-	"cell_65": "50",
-	"cell_66": "50",
-	"cell_67": "50",
-	"cell_68": "50",
-	"cell_69": "50"
+    "cell_60": "2.8",
+	"cell_61": "3.1",
+	"cell_62": "3.1",
+	"cell_63": "3.2",
+	"cell_64": "3.2",
+	"cell_65": "3.2",
+	"cell_66": "3.4",
+	"cell_67": "3.5",
+	"cell_68": "3.6",
+	"cell_69": "3.7"
 }
 
 
@@ -24,7 +24,7 @@ Content-Type: application/json; charset=UTF-8
 
 {	
 	"device_number": "888777",
-    "ten_num": "9"
+    "ten_num": "6"
 }
 
 ###전압 list toss
@@ -32,7 +32,7 @@ POST http://localhost:4000/cars/cellVoltage/list/app
 Content-Type: application/json; charset=UTF-8
 
 {
-  "device_number": "888777",
+  "device_number": "12341234",
   "cell_number": "60",
   "page": 1
 }
