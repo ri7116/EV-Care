@@ -40,7 +40,7 @@ pipeline {
             emailext(
                 subject: "Jenkins Build Notification - ${currentBuild.fullDisplayName}",
                 body: """
-Jenkins job has completed.
+Jenkins job has completed!
 
 Project: ${env.JOB_NAME}
 Build Number: ${env.BUILD_NUMBER}
