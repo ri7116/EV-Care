@@ -9,7 +9,7 @@ pipeline {
         stage('Clone Repository') {
             steps {
                 git branch: 'main',
-                    credentialsId: 'github_token',
+                    credentialsId: 'github-token',
                     url: 'https://github.com/ri7116/EV-Care.git'
             }
         }
