@@ -4,7 +4,7 @@ const db = mysql.createConnection({
   host: "***REMOVED***",
   user: "yoo",
   password: "***REMOVED***",
-  database: "cooperation6team",
+  database: "MoonChul",
 });
 
 // const db = mysql.createConnection({
