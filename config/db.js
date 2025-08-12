@@ -1,11 +1,6 @@
 const mysql = require("mysql2");
 
-const db = mysql.createConnection({
-  host: "***REMOVED***",
-  user: "yoo",
-  password: "***REMOVED***",
-  database: "MoonChul",
-});
+const db = mysql.createConnection({});
 
 // const db = mysql.createConnection({
 //   host: "127.0.0.1", // 호스트 주소
