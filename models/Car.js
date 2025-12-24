@@ -8,7 +8,7 @@ class Car {
 
   // 차량 등록 메서드
   async register() {
-    CarStorage.register(this.body);
+    await CarStorage.register(this.body);
     return { success: true };
   }
 
@@ -32,7 +32,7 @@ class Car {
 
   // 2. 전압 저장 메서드
   async saveCellVoltage() {
-    CarStorage.saveCellVoltage(this.body);
+    await CarStorage.saveCellVoltage(this.body);
     return { success: true };
   }
 

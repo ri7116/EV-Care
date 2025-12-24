@@ -3,29 +3,29 @@ const db = require("../config/db");
 class UserStorage {
   // 유저의 모든 속성을 얻는 함수
   static async getUsersInfo(email) {
-    return new Promise((resolve, reject) => {
+    try {
       const query = "SELECT * FROM user WHERE email=?";
-      db.query(query, [email], (err, results) => {
-        if (err) reject(err);
-        resolve(results[0]);
-      });
-    });
+      const [rows] = await db.query(query, [email]);
+      return rows[0];
+    } catch (err) {
+      throw err;
+    }
   }
 
   // 유저의 정보를 저장하는 함수
   static async save(userInfo) {
-    return new Promise((resolve, reject) => {
+    try {
       const query =
         "INSERT INTO user(nickname, email, password) VALUES(?,?,?);";
-      db.query(
-        query,
-        [userInfo.nickname, userInfo.email, userInfo.password],
-        (err) => {
-          if (err) reject(err);
-          resolve({ success: true });
-        }
-      );
-    });
+      await db.query(query, [
+        userInfo.nickname,
+        userInfo.email,
+        userInfo.password,
+      ]);
+      return { success: true };
+    } catch (err) {
+      throw err;
+    }
   }
 }
 

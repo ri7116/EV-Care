@@ -19,7 +19,7 @@ class User {
 
   // 회원가입 메서드
   async register() {
-    UserStorage.save(this.body);
+    await UserStorage.save(this.body);
     return { success: true };
   }
 }

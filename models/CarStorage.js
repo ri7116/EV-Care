@@ -4,23 +4,23 @@ const db = require("../config/db");
 class CarStorage {
   // 차량 정보를 저장하는 함수
   static async register(carInfo) {
-    return new Promise((resolve, reject) => {
+    try {
       const query =
         "INSERT INTO car(email, device_number, car_type) VALUES(?,?,?);";
-      db.query(
-        query,
-        [carInfo.email, carInfo.device_number, carInfo.car_type],
-        (err) => {
-          if (err) reject(err);
-          resolve({ success: true });
-        }
-      );
-    });
+      await db.query(query, [
+        carInfo.email,
+        carInfo.device_number,
+        carInfo.car_type,
+      ]);
+      return { success: true };
+    } catch (err) {
+      throw err;
+    }
   }
 
   // battery temp를 저장하는 함수
   static async saveBatteryTemp(data) {
-    return new Promise((resolve, reject) => {
+    try {
       const tableName = `battery_temp_0${data.module_number}`;
       const query = `INSERT INTO ${tableName}(device_number, module_number, module_temp) VALUES(?,?,?);`;
 
@@ -32,30 +32,29 @@ class CarStorage {
         const client = twilio(accountSid, authToken);
         const phoneNumber = "***REMOVED***"; // 메세지 보낼 번호
 
-        const result = client.messages.create({
-          // await이 필요할까 굳이?
-          to: phoneNumber, // 입력받은 전화번호 그대로 사용
-          from: twilioPhoneNumber, // Twilio 발신 번호
-          body: "차량 화재 발생! 출동 부탁드립니다.", // 메시지 내용
+        // Twilio 메시지 생성 (비동기로 실행하되 여기서는 await 하지 않아도 무방하나 일관성을 위해 async 처리 가능)
+        client.messages.create({
+          to: phoneNumber,
+          from: twilioPhoneNumber,
+          body: "차량 화재 발생! 출동 부탁드립니다.",
         });
       }
-      db.query(
-        query,
-        [data.device_number, data.module_number, data.module_temp],
-        (err) => {
-          if (err) reject(err);
-          resolve({ success: true });
-        }
-      );
-    });
+
+      await db.query(query, [
+        data.device_number,
+        data.module_number,
+        data.module_temp,
+      ]);
+      return { success: true };
+    } catch (err) {
+      throw err;
+    }
   }
 
   // battery temp를 전송하는 함수
   static async sendBatteryTemp(data) {
-    return new Promise((resolve, reject) => {
-      // module_number에 따라 테이블 이름 결정
+    try {
       const tableName = `battery_temp_0${data.module_number}`;
-
       const query = `
         SELECT 
           device_number, 
@@ -67,22 +66,17 @@ class CarStorage {
         ORDER BY created_at DESC
         LIMIT 1;
       `;
-      db.query(query, [data.device_number], (err, results) => {
-        if (err) {
-          return reject(err);
-        }
-        resolve(results[0]);
-      });
-    });
+      const [rows] = await db.query(query, [data.device_number]);
+      return rows[0];
+    } catch (err) {
+      throw err;
+    }
   }
 
   // battery temp를 페이지 단위로 전송하는 함수
   static async sendBatteryTempPage(data) {
-    return new Promise((resolve, reject) => {
-      // module_number에 따라 테이블 이름 결정
+    try {
       const tableName = `battery_temp_0${data.module_number}`;
-
-      // 페이지당 10개의 데이터를 가져오기 위한 쿼리
       const limit = 10;
       const offset = (data.page - 1) * limit;
       const query = `
@@ -96,23 +90,18 @@ class CarStorage {
         ORDER BY created_at DESC
         LIMIT ? OFFSET ?;
       `;
-      db.query(query, [data.device_number, limit, offset], (err, results) => {
-        if (err) {
-          return reject(err);
-        }
-        resolve(results);
-      });
-    });
+      const [rows] = await db.query(query, [data.device_number, limit, offset]);
+      return rows;
+    } catch (err) {
+      throw err;
+    }
   }
 
   // cell voltage를 저장하는 함수
   static async saveCellVoltage(data) {
-    return new Promise((resolve, reject) => {
-      // ten_num에 따라 테이블명 설정
-      const tableIndex = data.ten_num; // "0" ~ "9" 범위의 문자열로 예상
+    try {
+      const tableIndex = data.ten_num;
       const tableName = `cell_voltage_${tableIndex}`;
-
-      // 테이블별로 삽입할 컬럼 설정 (00부터 97까지, 10씩 증가)
       const columns = {
         0: [
           "cell_00",
@@ -236,39 +225,29 @@ class CarStorage {
 
       const selectedColumns = columns[tableIndex];
       const placeholders = selectedColumns.map(() => "?").join(", ");
-
-      // device_number와 해당 컬럼들에 맞는 쿼리 작성
       const query = `
             INSERT INTO ${tableName} (
                 device_number, ${selectedColumns.join(", ")}
             ) VALUES (?, ${placeholders});
         `;
-
-      // device_number와 셀 값 배열 생성
       const values = [
         data.device_number,
         ...selectedColumns.map((col) => data[col]),
       ];
 
-      db.query(query, values, (err) => {
-        if (err) {
-          console.error("Query Error:", err);
-          return reject(err);
-        }
-        resolve({ success: true });
-      });
-    });
+      await db.query(query, values);
+      return { success: true };
+    } catch (err) {
+      console.error("Query Error:", err);
+      throw err;
+    }
   }
 
   //전압을 보내는 함수
   static async sendCellVoltage(data) {
-    return new Promise((resolve, reject) => {
-      // 테이블 번호를 결정합니다 (ten_num이 0이면 cell_voltage_0, 9면 cell_voltage_9와 같은 방식)
+    try {
       const tableNumber = data.ten_num;
       const tableName = `cell_voltage_${tableNumber}`;
-
-      // 셀 컬럼 범위를 설정합니다 (예: 0이면 cell_00~cell_09, 9면 cell_90~cell_97)
-      // 마지막 테이블의 경우 endCell을 97로 설정하여 cell_90부터 cell_97까지만 가져오도록 수정
       const startCell = tableNumber * 10;
       const endCell = tableNumber === 9 ? 97 : startCell + 9;
       let cellColumns = Array.from(
@@ -276,10 +255,8 @@ class CarStorage {
         (_, i) => `cell_${String(startCell + i).padStart(2, "0")}`
       ).join(", ");
 
-      console.log(cellColumns);
       if (data.ten_num == 9) cellColumns = cellColumns.substring(0, 70);
-      console.log(cellColumns);
-      // SQL 쿼리 작성
+
       const query = `
         SELECT 
             device_number, ${cellColumns}, created_at
@@ -289,33 +266,23 @@ class CarStorage {
         LIMIT 1;
       `;
 
-      // 쿼리 실행
-      db.query(query, [data.device_number], (err, results) => {
-        if (err) {
-          return reject(err);
-        }
-        if (results.length === 0) {
-          return resolve({ message: "No data found" });
-        }
-        resolve(results[0]); // 최신 데이터 1개 반환
-      });
-    });
+      const [rows] = await db.query(query, [data.device_number]);
+      if (rows.length === 0) return { message: "No data found" };
+      return rows[0];
+    } catch (err) {
+      throw err;
+    }
   }
 
   //cell 전압 page
   static async sendCellVoltagePage(data) {
-    return new Promise((resolve, reject) => {
-      // cell_number에 따라 테이블 이름 결정
-      const tableIndex = Math.floor(data.cell_number / 10); // 예: cell_number 3 -> tableIndex 0
+    try {
+      const tableIndex = Math.floor(data.cell_number / 10);
       const tableName = `cell_voltage_${tableIndex}`;
+      const cellColumn = `cell_${String(data.cell_number).padStart(2, "0")}`;
+      const limit = 10;
+      const offset = (data.page - 1) * limit;
 
-      // cell_number에 따라 컬럼명 결정
-      const cellColumn = `cell_${String(data.cell_number).padStart(2, "0")}`; // 예: cell_03
-
-      const limit = 10; // 한 번에 가져올 데이터 수
-      const offset = (data.page - 1) * limit; // 페이지 계산
-
-      // 동적으로 생성된 쿼리
       const query = `
         SELECT  
           ${cellColumn} AS cell_value, 
@@ -326,109 +293,59 @@ class CarStorage {
         LIMIT ? OFFSET ?;
       `;
 
-      // 쿼리 실행
-      db.query(query, [data.device_number, limit, offset], (err, results) => {
-        if (err) {
-          return reject(err); // 쿼리 오류 처리
-        }
-
-        if (results.length === 0) {
-          return resolve({ message: "No data found" }); // 데이터가 없을 경우
-        }
-
-        resolve(results); // 결과 반환
-      });
-    });
+      const [rows] = await db.query(query, [data.device_number, limit, offset]);
+      if (rows.length === 0) return { message: "No data found" };
+      return rows;
+    } catch (err) {
+      throw err;
+    }
   }
 
   // battery status를 저장하는 함수 위도 경도 추가
   static async saveBatteryStatus(data) {
-    return new Promise((resolve, reject) => {
+    try {
       const query =
         "INSERT INTO battery_status(device_number, charging_percent, battery_power,charging,latitude,longitude) VALUES(?,?,?,?,?,?);";
-      db.query(
-        query,
-        [
-          data.device_number,
-          data.charging_percent,
-          data.battery_power,
-          data.charging,
-          data.latitude,
-          data.longitude,
-        ],
-        (err) => {
-          if (err) reject(err);
-          resolve({ success: true });
-        }
-      );
-    });
+      await db.query(query, [
+        data.device_number,
+        data.charging_percent,
+        data.battery_power,
+        data.charging,
+        data.latitude,
+        data.longitude,
+      ]);
+      return { success: true };
+    } catch (err) {
+      throw err;
+    }
   }
-  // // battery status를 저장하는 함수
-  // static async saveBatteryStatus(data) {
-  //   return new Promise((resolve, reject) => {
-  //     const query =
-  //       "INSERT INTO battery_status(device_number, charging_percent, battery_power,charging) VALUES(?,?,?,?);";
-  //     db.query(
-  //       query,
-  //       [
-  //         data.device_number,
-  //         data.charging_percent,
-  //         data.battery_power,
-  //         data.charging,
-  //       ],
-  //       (err) => {
-  //         if (err) reject(err);
-  //         resolve({ success: true });
-  //       }
-  //     );
-  //   });
-  // }
 
   static async sendBatteryStatus(data) {
-    const BATTERY_CAPACITY = 64; // 배터리 총 용량 (kWh)
-
-    return new Promise((resolve, reject) => {
+    const BATTERY_CAPACITY = 64;
+    try {
       const query =
         "SELECT charging_percent, battery_power FROM battery_status WHERE device_number = ? ORDER BY created_at DESC LIMIT 1;";
+      const [results] = await db.query(query, [data.device_number]);
 
-      db.query(query, data.device_number, (err, results) => {
-        if (err) return reject(err); // 쿼리 실행 중 오류 처리
+      if (results.length > 0) {
+        const charging_percent = results[0].charging_percent;
+        const battery_power = results[0].battery_power;
+        const soc = charging_percent / 100;
+        const remaining_capacity = BATTERY_CAPACITY * (1 - soc);
+        const charging_speed = Math.abs(battery_power);
+        const remaining_time =
+          charging_speed > 0 ? remaining_capacity / charging_speed : Infinity;
+        const totalMinutes = Math.floor(remaining_time * 60);
+        const Hour = Math.floor(totalMinutes / 60);
+        const Minit = totalMinutes % 60;
 
-        if (results.length > 0) {
-          // 쿼리 결과에서 변수에 저장
-          const charging_percent = results[0].charging_percent; // 충전 퍼센트
-          const battery_power = results[0].battery_power; // 배터리 파워
-          console.log(results);
-
-          // SOC 계산 (충전 퍼센트를 소수로 변환)
-          const soc = charging_percent / 100;
-
-          // 남은 충전 용량 계산 (kWh)
-          const remaining_capacity = BATTERY_CAPACITY * (1 - soc);
-
-          // 충전 속도 절대값 계산 (kW)
-          const charging_speed = Math.abs(battery_power);
-
-          // 남은 충전 시간 계산 (시간)
-          const remaining_time =
-            charging_speed > 0 ? remaining_capacity / charging_speed : Infinity; // 충전 속도가 0이면 무한대 반환
-
-          // 남은 충전 시간을 시간과 분으로 변환
-          const totalMinutes = Math.floor(remaining_time * 60); // 전체 분
-          const Hour = Math.floor(totalMinutes / 60); // 시간
-          const Minit = totalMinutes % 60; // 분
-
-          // 결과 반환 (요청한 형식으로)
-          resolve({
-            Hour, // 남은 시간
-            Minit, // 남은 분
-          });
-        } else {
-          // 데이터가 없을 경우 처리
-          resolve({ message: "No battery status found for this device." });
-        }
-      });
-    });
+        return { Hour, Minit };
+      } else {
+        return { message: "No battery status found for this device." };
+      }
+    } catch (err) {
+      throw err;
+    }
   }
 }
 
