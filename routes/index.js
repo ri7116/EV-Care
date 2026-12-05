@@ -5,21 +5,26 @@ const db = require("../config/db");
 const axios = require("axios");
 const router = express.Router();
 
-router.post("/login", userCtrl.process.login);
-router.post("/register", userCtrl.process.register);
+// async 핸들러에서 난 에러를 app.js의 에러 처리로 넘긴다.
+// Express 4는 이걸 자동으로 하지 않아서, 감싸지 않으면 DB 오류 하나에 서버 프로세스가 죽는다.
+const wrap = (handler) => (req, res, next) =>
+  Promise.resolve(handler(req, res, next)).catch(next);
 
-router.post("/cars", carCtrl.process.register);
+router.post("/login", wrap(userCtrl.process.login));
+router.post("/register", wrap(userCtrl.process.register));
 
-router.post("/cars/batteryTemp", carCtrl.process.saveTemp);
-router.post("/cars/batteryTemp/app", carCtrl.process.sendTemp);
-router.post("/cars/batteryTemp/list/app", carCtrl.process.sendTempPage);
+router.post("/cars", wrap(carCtrl.process.register));
 
-router.post("/cars/cellVoltage", carCtrl.process.saveVoltage);
-router.post("/cars/cellVoltage/app", carCtrl.process.sendVoltage);
-router.post("/cars/cellVoltage/list/app", carCtrl.process.sendVoltagePage); // 구현해야됨
+router.post("/cars/batteryTemp", wrap(carCtrl.process.saveTemp));
+router.post("/cars/batteryTemp/app", wrap(carCtrl.process.sendTemp));
+router.post("/cars/batteryTemp/list/app", wrap(carCtrl.process.sendTempPage));
 
-router.post("/cars/batteryStatus", carCtrl.process.savebattery_status);
-router.post("/cars/batteryStatus/app", carCtrl.process.sendbattery_status);
+router.post("/cars/cellVoltage", wrap(carCtrl.process.saveVoltage));
+router.post("/cars/cellVoltage/app", wrap(carCtrl.process.sendVoltage));
+router.post("/cars/cellVoltage/list/app", wrap(carCtrl.process.sendVoltagePage)); // 구현해야됨
+
+router.post("/cars/batteryStatus", wrap(carCtrl.process.savebattery_status));
+router.post("/cars/batteryStatus/app", wrap(carCtrl.process.sendbattery_status));
 
 router.get("/save-chargers", async (req, res) => {
   try {
@@ -54,7 +59,7 @@ router.get("/save-chargers", async (req, res) => {
         parseFloat(item.lng), // 경도
       ]);
 
-      db.query(
+      await db.query(
         "INSERT IGNORE INTO chargers (name, address, latitude, longitude) VALUES ?",
         [values]
       );
@@ -72,7 +77,27 @@ router.get("/save-chargers", async (req, res) => {
   }
 });
 
-router.post("/find-charger", (req, res) => {
+// 가장 가까운 충전소 찾기 함수
+const findNearestCharger = (chargers, latitude, longitude) => {
+  let nearestCharger = null;
+  let minDistance = Infinity;
+
+  for (const charger of chargers) {
+    const distance = Math.sqrt(
+      Math.pow(charger.latitude - latitude, 2) +
+        Math.pow(charger.longitude - longitude, 2)
+    );
+
+    if (distance < minDistance) {
+      minDistance = distance;
+      nearestCharger = charger;
+    }
+  }
+
+  return nearestCharger;
+};
+
+router.post("/find-charger", async (req, res) => {
   const { latitude, longitude } = req.body;
 
   if (!latitude || !longitude) {
@@ -80,60 +105,32 @@ router.post("/find-charger", (req, res) => {
   }
 
   try {
-    // 모든 충전소 데이터 가져오기
-    db.query(
+    // 모든 충전소 데이터 가져오기 (Promise 풀이라 콜백 대신 await 사용)
+    const [results] = await db.query(
       `
           SELECT name, address, latitude, longitude
           FROM chargers
-        `,
-      (err, results) => {
-        if (err) {
-          console.error("Database Error:", err.message);
-          return res
-            .status(500)
-            .json({ error: "가까운 충전소를 찾는 데 실패했습니다." });
-        }
-
-        // 가장 가까운 충전소 찾기 함수
-        const findNearestCharger = (chargers, latitude, longitude) => {
-          let nearestCharger = null;
-          let minDistance = Infinity;
-
-          for (const charger of chargers) {
-            const distance = Math.sqrt(
-              Math.pow(charger.latitude - latitude, 2) +
-                Math.pow(charger.longitude - longitude, 2)
-            );
-
-            if (distance < minDistance) {
-              minDistance = distance;
-              nearestCharger = charger;
-            }
-          }
-
-          return nearestCharger;
-        };
-
-        // 가장 가까운 충전소 계산
-        const nearestCharger = findNearestCharger(results, latitude, longitude);
-
-        if (!nearestCharger) {
-          return res
-            .status(404)
-            .json({ error: "가까운 충전소를 찾을 수 없습니다." });
-        }
-
-        // 결과 반환
-        res.status(200).json({
-          name: nearestCharger.name,
-          address: nearestCharger.address,
-          latitude: nearestCharger.latitude,
-          longitude: nearestCharger.longitude,
-        });
-      }
+        `
     );
+
+    // 가장 가까운 충전소 계산
+    const nearestCharger = findNearestCharger(results, latitude, longitude);
+
+    if (!nearestCharger) {
+      return res
+        .status(404)
+        .json({ error: "가까운 충전소를 찾을 수 없습니다." });
+    }
+
+    // 결과 반환
+    res.status(200).json({
+      name: nearestCharger.name,
+      address: nearestCharger.address,
+      latitude: nearestCharger.latitude,
+      longitude: nearestCharger.longitude,
+    });
   } catch (error) {
-    console.error("Unexpected Error:", error.message);
+    console.error("Database Error:", error.message);
     res.status(500).json({ error: "가까운 충전소를 찾는 데 실패했습니다." });
   }
 });

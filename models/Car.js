@@ -14,7 +14,7 @@ class Car {
 
   // 1. battery temp 저장 메서드
   async saveBatteryTemp() {
-    CarStorage.saveBatteryTemp(this.body);
+    await CarStorage.saveBatteryTemp(this.body);
     return { success: true };
   }
 
