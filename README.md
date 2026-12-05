@@ -16,6 +16,16 @@ EV-Care는 전기차의 배터리 상태를 실시간으로 모니터링하고 �
 - **Process Manager**: PM2
 - **Additional**: Twilio (SMS 알림), Axios (HTTP 클라이언트)
 
+## ⚙️ 실행 방법
+
+```bash
+npm install
+cp .env.example .env   # DB 접속 정보와 Twilio 값을 채운다
+npm start
+```
+
+DB 접속 정보와 Twilio 키는 코드에 넣지 않고 `.env`로만 관리합니다.
+
 ## 📊 데이터베이스 스키마
 
 ### 주요 테이블
@@ -378,8 +388,7 @@ Content-Type: application/json
 
 - **조건**: 배터리 온도 50도 이상
 - **메시지**: "차량 화재 발생! 출동 부탁드립니다."
-- **발신번호**: +16506814150
-- **수신번호**: ***REMOVED***
+- **발신/수신 번호**: `.env`의 `TWILIO_FROM_NUMBER`, `ALERT_PHONE_NUMBER`로 설정
 
 ---
 

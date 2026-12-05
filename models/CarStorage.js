@@ -1,6 +1,18 @@
 const twilio = require("twilio");
 const db = require("../config/db");
 
+// Twilio 화재 경보 설정은 .env에서 읽는다 (.env.example 참고)
+const {
+  TWILIO_ACCOUNT_SID,
+  TWILIO_AUTH_TOKEN,
+  TWILIO_FROM_NUMBER,
+  ALERT_PHONE_NUMBER,
+} = process.env;
+const twilioClient =
+  TWILIO_ACCOUNT_SID && TWILIO_AUTH_TOKEN
+    ? twilio(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN)
+    : null;
+
 class CarStorage {
   // 차량 정보를 저장하는 함수
   static async register(carInfo) {
@@ -26,18 +38,18 @@ class CarStorage {
 
       //문자보내기
       if (data.module_temp >= 50) {
-        const accountSid = "***REMOVED***"; // Twilio 계정 SID
-        const authToken = "***REMOVED***"; // Twilio 인증 토큰
-        const twilioPhoneNumber = "+16506814150"; // Twilio 발신 번호
-        const client = twilio(accountSid, authToken);
-        const phoneNumber = "***REMOVED***"; // 메세지 보낼 번호
-
-        // Twilio 메시지 생성 (비동기로 실행하되 여기서는 await 하지 않아도 무방하나 일관성을 위해 async 처리 가능)
-        client.messages.create({
-          to: phoneNumber,
-          from: twilioPhoneNumber,
-          body: "차량 화재 발생! 출동 부탁드립니다.",
-        });
+        if (twilioClient && TWILIO_FROM_NUMBER && ALERT_PHONE_NUMBER) {
+          // 문자 발송 실패가 온도 저장이나 서버를 멈추지 않도록 응답을 기다리지 않고 에러만 기록
+          twilioClient.messages
+            .create({
+              to: ALERT_PHONE_NUMBER,
+              from: TWILIO_FROM_NUMBER,
+              body: "차량 화재 발생! 출동 부탁드립니다.",
+            })
+            .catch((err) => console.error("화재 경보 문자 발송 실패:", err.message));
+        } else {
+          console.warn("Twilio 설정이 없어 화재 경보 문자를 보내지 않았습니다.");
+        }
       }
 
       await db.query(query, [

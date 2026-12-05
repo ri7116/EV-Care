@@ -24,8 +24,12 @@ router.post("/cars/batteryStatus/app", carCtrl.process.sendbattery_status);
 router.get("/save-chargers", async (req, res) => {
   try {
     const API_URL = "http://apis.data.go.kr/B552584/EvCharger/getChargerInfo";
-    const SERVICE_KEY =
-      "***REMOVED***"; // 발급받은 서비스 키
+    const SERVICE_KEY = process.env.CHARGER_API_KEY; // 공공데이터포털 인코딩 키 (.env)
+    if (!SERVICE_KEY) {
+      return res
+        .status(500)
+        .json({ error: "CHARGER_API_KEY가 설정되지 않았습니다." });
+    }
 
     let pageNo = 1;
     const numOfRows = 1000; // 한 번에 가져올 데이터 수
